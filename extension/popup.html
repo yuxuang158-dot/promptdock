@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptDock</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <span class="brand-name">PromptDock</span>
+        <span class="version-badge">v1.0</span>
+      </div>
+      <div class="header-actions">
+        <button id="langToggle" class="icon-btn" title="Switch Language">EN</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="prompts" data-i18n="tabPrompts">提示词库</button>
+      <button class="tab" data-tab="export" data-i18n="tabExport">对话导出</button>
+      <button class="tab" data-tab="packs" data-i18n="tabPacks">导入/备份</button>
+    </nav>
+
+    <!-- Tab 1: Prompts -->
+    <section id="tab-prompts" class="tab-panel active">
+      <div class="toolbar">
+        <input id="searchInput" type="text" class="search-input" placeholder="搜索提示词或标签..." />
+        <button id="addPromptBtn" class="primary-btn" data-i18n="btnNew">+ 新建</button>
+      </div>
+
+      <div id="categoryBar" class="category-bar"></div>
+      <div id="promptList" class="prompt-list"></div>
+    </section>
+
+    <!-- Tab 2: Export AI Chat -->
+    <section id="tab-export" class="tab-panel">
+      <div class="card">
+        <h3 data-i18n="exportTitle">一键导出当前 AI 对话</h3>
+        <p class="muted" data-i18n="exportDesc">
+          支持 ChatGPT、Claude、Gemini、DeepSeek、Kimi 等主流 AI 网页，自动整理为干净的 Markdown 文档。
+        </p>
+        <div class="export-actions">
+          <button id="exportMdBtn" class="primary-btn full" data-i18n="btnDownloadMd">下载 Markdown (.md)</button>
+          <button id="copyMdBtn" class="secondary-btn full" data-i18n="btnCopyMd">复制为 Markdown</button>
+        </div>
+        <div id="exportStatus" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Packs / Import & Backup -->
+    <section id="tab-packs" class="tab-panel">
+      <div class="card">
+        <h3 data-i18n="packImportTitle">导入提示词包 (.json)</h3>
+        <p class="muted" data-i18n="packImportDesc">
+          支持批量导入你购买或自定义的提示词 JSON 文件（自动去重合并）。
+        </p>
+        <input id="importFileInput" type="file" accept=".json" hidden />
+        <button id="importBtn" class="primary-btn full" data-i18n="btnImportJson">选择 JSON 文件导入</button>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="packBackupTitle">导出当前提示词库</h3>
+        <p class="muted" data-i18n="packBackupDesc">
+          将你整理的提示词导出为 JSON，方便备份或分享给他人。
+        </p>
+        <button id="exportJsonBtn" class="secondary-btn full" data-i18n="btnExportJson">导出备份 (.json)</button>
+      </div>
+
+      <div id="packStatus" class="status-msg"></div>
+    </section>
+  </div>
+
+  <!-- Modal: Add / Edit Prompt -->
+  <div id="editorModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="editorTitle">新建提示词</h3>
+        <button id="closeEditorBtn" class="close-btn">&times;</button>
+      </div>
+      <div class="form-group">
+        <label data-i18n="labelTitle">标题</label>
+        <input id="editTitle" type="text" placeholder="例如：学术论文润色" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="labelCategory">分类</label>
+        <input id="editCategory" type="text" placeholder="例如：写作 / 编程 / 学习" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="labelContent">内容（支持 {{变量名}} 占位符）</label>
+        <textarea id="editContent" rows="6" placeholder="请帮我把以下内容改写为{{风格}}风格：\n{{正文}}"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="deletePromptBtn" class="danger-btn hidden" data-i18n="btnDelete">删除</button>
+        <button id="savePromptBtn" class="primary-btn" data-i18n="btnSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Fill Variables -->
+  <div id="varModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="varModalTitle">填写变量</h3>
+        <button id="closeVarBtn" class="close-btn">&times;</button>
+      </div>
+      <div id="varFields"></div>
+      <div class="modal-footer">
+        <button id="varCopyBtn" class="secondary-btn" data-i18n="btnCopy">复制</button>
+        <button id="varInsertBtn" class="primary-btn" data-i18n="btnInsert">填入当前网页</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="default_prompts.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
